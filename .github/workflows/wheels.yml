@@ -85,8 +85,7 @@ jobs:
       - if: ${{ matrix.os.family == 'macos' && matrix.os.arch == 'arm64' }}
         name: Make sdist
         run: |
-          python3 -m pip install build
-          python3 -m build --outdir ./dist --sdist .
+          pipx run build --outdir ./dist --sdist .
       - name: Build wheels
         uses: pypa/cibuildwheel@v4.4.0
         env:
