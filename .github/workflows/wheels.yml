@@ -82,10 +82,10 @@ jobs:
       - uses: actions/setup-python@v5
       ## Software installed by default in GitHub Action Runner VMs:
       ##  https://github.com/actions/runner-images
-      - if: ${{ matrix.os.family == 'macos' && matrix.os.arch == 'arm64' }}
-        name: Make sdist
-        run: |
-          pipx run build --outdir ./dist --sdist .
+      # - if: ${{ matrix.os.family == 'macos' && matrix.os.arch == 'arm64' }}
+      #   name: Make sdist
+      #   run: |
+      #     pipx run build --outdir ./dist --sdist .
       - name: Build wheels
         uses: pypa/cibuildwheel@v4.4.0
         env:
