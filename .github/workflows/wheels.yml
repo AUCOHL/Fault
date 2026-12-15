@@ -89,7 +89,7 @@ jobs:
       - name: Build wheels
         uses: pypa/cibuildwheel@v4.4.0
         env:
-          CIBW_SKIP: cp315*
+          CIBW_SKIP: cp315* *-musllinux*
           CIBW_ARCHS: ${{ matrix.os.arch }}
           CIBW_BUILD_VERBOSITY: "1"
           CIBW_MANYLINUX_X86_64_IMAGE: manylinux_2_28
@@ -130,14 +130,10 @@ jobs:
           path: ./dist
           pattern: python-wheels-*
           merge-multiple: true
-      - run: |
-          ls
-          mkdir -p ./dist
-          mv *.whl ./dist
       - name: Check for new version
         id: version
         run: |
-          VERSION="$(perl -ne 'print $1 if /^version\s*=\s*\"(.+?)\"/' pyproject.toml)"
+          VERSION="$(perl -ne 'print $1 if /let VERSION = "([^"]+)"/' Sources/Fault/Entries/main.swift)"
           if ! gh release view $VERSION 2>&1 > /dev/null; then
             echo "Uploading new version $VERSION if CI passes."
             echo "new_version=$VERSION" >> $GITHUB_OUTPUT
