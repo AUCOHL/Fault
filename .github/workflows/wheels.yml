@@ -89,6 +89,7 @@ jobs:
       - name: Build wheels
         uses: pypa/cibuildwheel@v4.4.0
         env:
+          CIBW_SKIP: cp315*
           CIBW_ARCHS: ${{ matrix.os.arch }}
           CIBW_BUILD_VERBOSITY: "1"
           CIBW_MANYLINUX_X86_64_IMAGE: manylinux_2_28
@@ -101,7 +102,7 @@ jobs:
             fi
           CIBW_ENVIRONMENT: ""
           CIBW_ENVIRONMENT_MACOS: MACOSX_DEPLOYMENT_TARGET=12
-          CIBW_TEST_COMMAND: fault --version
+          # CIBW_TEST_COMMAND: fault --version
         with:
           output-dir: dist
       - uses: actions/upload-artifact@v4

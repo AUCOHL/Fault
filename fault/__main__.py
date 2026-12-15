@@ -13,6 +13,11 @@ def prepare_env():
     env["PATH"] = "{}:{}".format(__dir__, os.environ["PATH"])
     if libpython := find_libpython.find_libpython():
         env["PYTHON_LIBRARY"] = libpython
+    else:
+        print(
+            "WARNING: Could not find a valid version of libpython. Fault may fail to start up.",
+            file=sys.stderr,
+        )
 
     if iverilog := env.get("FAULT_IVERILOG", shutil.which("iverilog")):
         iverilog = Path(iverilog).resolve()
