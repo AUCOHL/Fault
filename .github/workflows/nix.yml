@@ -14,8 +14,8 @@ concurrency:
   #   - Else, latest push cancels previous ones
   group: >
     ${{
-      (github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number)) ||
-      (github.event_name == 'push' && format('branch-{0}', github.ref_name)) ||
+      (github.event_name == 'pull_request' && format('nix-pr-{0}', github.event.pull_request.number)) ||
+      (github.event_name == 'push' && format('nix-branch-{0}', github.ref_name)) ||
       ''
     }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' || github.ref_name != 'main' }}
