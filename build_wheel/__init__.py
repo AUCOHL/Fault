@@ -77,19 +77,21 @@ def build_sdist(sdist_dir, config_settings=None):
         "w:gz",
         format=tarfile.PAX_FORMAT,
     ) as sdist:
-        sdist.add("build_wheel")
-        sdist.add("docs")
-        sdist.add("fault")
-        sdist.add("Sources")
-        sdist.add("Tech")
-        sdist.add("Tests")
-        sdist.add(".swift-version")
-        sdist.add("License")
-        sdist.add("Package.swift")
-        sdist.add("Package.resolved")
-        sdist.add("OSAcknowledgements")
-        sdist.add("pyproject.toml")
-        sdist.add("Readme.md")
+        def add(path):
+            sdist.add(path, f"{DIST_NAME}/{path}")
+        add("build_wheel")
+        add("docs")
+        add("fault")
+        add("Sources")
+        add("Tech")
+        add("Tests")
+        add(".swift-version")
+        add("License")
+        add("Package.swift")
+        add("Package.resolved")
+        add("OSAcknowledgements")
+        add("pyproject.toml")
+        add("Readme.md")
 
     return sdist_filename
 
