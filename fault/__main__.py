@@ -11,10 +11,10 @@ __dir__ = Path(__file__).resolve().parent
 def prepare_env():
     env = os.environ.copy()
     env["PATH"] = "{}:{}".format(__dir__, os.environ["PATH"])
-    env["PYTHON_LIBRARY"] = find_libpython.find_libpython()
+    if libpython := find_libpython.find_libpython():
+        env["PYTHON_LIBRARY"] = libpython
 
-    iverilog = env.get("FAULT_IVERILOG", shutil.which("iverilog"))
-    if iverilog is not None:
+    if iverilog := env.get("FAULT_IVERILOG", shutil.which("iverilog")):
         iverilog = Path(iverilog).resolve()
         env["FAULT_IVERILOG"] = str(iverilog)
         env["PYVERILOG_IVERILOG"] = str(iverilog)
