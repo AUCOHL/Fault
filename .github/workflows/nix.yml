@@ -3,20 +3,21 @@ name: Nix
 on:
   push:
     branches:
-      - "*"
+      - "main"
   pull_request:
 
 jobs:
   test:
     name: Build and Test with Nix
-    runs-on: macos-14 # fastest
+    runs-on: ubuntu-24.04-arm  # fastest
     steps:
-      - name: Check out Git repository
-        uses: actions/checkout@v4
-      - uses: DeterminateSystems/nix-installer-action@main
-        with:
-          extra-conf: |
-            extra-substituters = https://openlane.cachix.org
-            extra-trusted-public-keys = openlane.cachix.org-1:qqdwh+QMNGmZAuyeQJTH9ErW57OWSvdtuwfBKdS254E=
-      - uses: DeterminateSystems/magic-nix-cache-action@main
-      - run: nix build
+    - name: Install Lix
+      run: |
+        curl --proto '=https' --tlsv1.2 -sSf -L https://install.lix.systems/lix | sh -s -- install --no-confirm --extra-conf "
+          access-tokens = github.com=${{ env.GITHUB_ACCESS_TOKEN_STR }}
+          experimental-features = nix-command flakes
+        "
+        echo "extra-substituters = ${{ env.EXTRA_SUBSTITUTER_STR }} https://nix-cache.fossi-foundation.org" | sudo tee -a /etc/nix/nix.conf
+        echo "extra-trusted-public-keys = ${{ env.EXTRA_TRUSTED_KEY_STR }} nix-cache.fossi-foundation.org:3+K59iFwXqKsL7BNu6Guy0v+uTlwsxYQxjspXzqLYQs=" | sudo tee -a /etc/nix/nix.conf
+    - name: Build
+      run: nix build

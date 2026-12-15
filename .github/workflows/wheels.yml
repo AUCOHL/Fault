@@ -21,7 +21,7 @@ name: Build Wheels for PyPI
 on:
   push:
     branches:
-      - "*"
+      - "main"
   pull_request:
 
 jobs:
@@ -31,27 +31,21 @@ jobs:
       matrix:
         os: [
             {
-              name: "Ubuntu 22.04",
+              name: "Ubuntu 24.04",
               family: "linux",
-              runner: "ubuntu-22.04",
+              runner: "ubuntu-24.04",
               arch: "x86_64",
             },
             {
-              name: "Ubuntu 22.04",
+              name: "Ubuntu 24.04",
               family: "linux",
-              runner: "ubuntu-22.04-arm",
+              runner: "ubuntu-24.04-arm",
               arch: "aarch64",
             },
             {
-              name: "macOS 13",
+              name: "macOS 26",
               family: "macos",
-              runner: "macos-13",
-              arch: "x86_64",
-            },
-            {
-              name: "macOS 14",
-              family: "macos",
-              runner: "macos-14",
+              runner: "macos-26",
               arch: "arm64",
             },
             ## Windows is disabled because of an issue with compiling FFI as
@@ -67,10 +61,9 @@ jobs:
     name: Build Wheels | ${{ matrix.os.name }} | ${{ matrix.os.arch }}
     runs-on: ${{ matrix.os.runner }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-          submodules: true
           persist-credentials: false
       - uses: actions/setup-python@v5
       ## Software installed by default in GitHub Action Runner VMs:
@@ -81,13 +74,8 @@ jobs:
         with:
           python-version: 3.8
       - name: Build wheels
-        uses: pypa/cibuildwheel@v2.21.1
+        uses: pypa/cibuildwheel@v4.4.0
         env:
-          # * APIs not supported by PyPy
-          # * Musllinux disabled to save build time
-          CIBW_SKIP: >
-            pp*
-            *musllinux*
           CIBW_ARCHS: ${{ matrix.os.arch }}
           CIBW_BUILD_VERBOSITY: "1"
           CIBW_MANYLINUX_X86_64_IMAGE: manylinux_2_28
@@ -99,62 +87,56 @@ jobs:
               dnf install -y swift-lang
             fi
           CIBW_ENVIRONMENT: ""
-          CIBW_ENVIRONMENT_MACOS: >
-            MACOSX_DEPLOYMENT_TARGET=12
+          CIBW_ENVIRONMENT_MACOS: MACOSX_DEPLOYMENT_TARGET=12
+        with:
+          output-dir: dist
       - uses: actions/upload-artifact@v4
         with:
           name: python-wheels-${{ matrix.os.runner }}
-          path: ./wheelhouse/*.whl
+          path: ./dist
   upload_wheels:
+    if: ${{ github.event_name == 'push' && github.ref_name == 'main' }}
     name: Upload Wheels
     runs-on: ubuntu-latest
     needs: build_wheels
+    environment: pypi
+    permissions:
+      # Enable Trusted Publishing
+      id-token: write
+      # Enable Tagging & Releasing
+      contents: write
     steps:
       - name: Check out Git repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0 # grab tags
       - uses: actions/download-artifact@v4
         with:
-          path: "."
+          path: ./dist
           pattern: python-wheels-*
           merge-multiple: true
       - run: |
           ls
           mkdir -p ./dist
           mv *.whl ./dist
-      - name: Export Repo URL
-        run: echo "REPO_URL=https://github.com/${{ github.repository }}.git" >> $GITHUB_ENV
-      - name: Set default for env.NEW_TAG
-        run: echo "NEW_TAG=NO_NEW_TAG" >> $GITHUB_ENV
-      - name: Export Branch Name
-        run: echo "BRANCH_NAME=${GITHUB_REF##*/}" >> $GITHUB_ENV
-      - name: Check if publishing branch
+      - name: Check for new version
+        id: version
         run: |
-          if [[ "$BRANCH_NAME" == "main" || "$BRANCH_NAME" == version* ]]; then
-            echo "PUBLISHING_BRANCH=1" >> $GITHUB_ENV
+          VERSION="$(perl -ne 'print $1 if /^version\s*=\s*\"(.+?)\"/' pyproject.toml)"
+          if ! gh release view $VERSION 2>&1 > /dev/null; then
+            echo "Uploading new version $VERSION if CI passes."
+            echo "new_version=$VERSION" >> $GITHUB_OUTPUT
           fi
-      - name: Check for new version
-        if: ${{ github.event_name == 'push' && env.PUBLISHING_BRANCH == '1' }}
+      - name: Create release
+        if: ${{ steps.version.outputs.new_version != '' }}
         run: |
-          python3 ./.github/scripts/generate_tag.py
-      - name: Publish
-        if: ${{ github.event_name == 'push' && env.PUBLISHING_BRANCH == '1' && env.NEW_TAG != 'NO_NEW_TAG' }}
-        run: |
-          echo "PUBLISH=1" >> $GITHUB_ENV
-      - name: Check for new version
-        if: ${{ env.PUBLISH == '1' }}
-        run: |
-          python3 .github/scripts/generate_tag.py
-      - name: Tag Commit
-        if: ${{ env.PUBLISH == '1' }}
-        uses: tvdias/github-tagger@v0.0.1
-        with:
-          tag: "${{ env.NEW_TAG }}"
-          repo-token: "${{ secrets.MY_TOKEN }}"
-      - name: Publish
+          gh release create $VERSION \
+            --generate-notes \
+            --target "${{ github.ref_name }}" \
+            ./dist/*
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.new_version }}
+      - name: Publish to PyPI
+        if: ${{ steps.version.outputs.new_version != '' }}
         uses: pypa/gh-action-pypi-publish@release/v1
-        if: ${{ env.PUBLISH == '1' }}
-        with:
-          password: ${{ secrets.PYPI_TOKEN }}
-          repository-url: ${{ vars.PYPI_INDEX || 'https://upload.pypi.org/legacy/' }}

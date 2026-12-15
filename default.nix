@@ -7,7 +7,7 @@
   nix-gitignore,
   python3,
   yosys,
-  verilog,
+  iverilog,
   quaigh,
   ncurses,
   makeBinaryWrapper,
@@ -38,12 +38,7 @@ in
     # ];
     nativeBuildInputs = [swift swiftpm makeBinaryWrapper];
 
-    buildInputs = with swiftPackages;
-      [
-        Foundation
-        XCTest
-      ]
-      ++ lib.lists.optional (!stdenv.isDarwin) [Dispatch];
+    buildInputs = lib.lists.optionals (!stdenv.hostPlatform.isDarwin) (with swiftPackages; [Dispatch]);
 
     nativeCheckInputs = with python3.pkgs; [
       pytest
@@ -53,7 +48,7 @@ in
 
     # This doesn't work on Linux otherwise and I don't know why.
     preBuild =
-      if stdenv.isDarwin
+      if stdenv.hostPlatform.isDarwin
       then ""
       else ''
         export LD_LIBRARY_PATH=${swiftPackages.Dispatch}/lib:$LD_LIBRARY_PATH
@@ -62,10 +57,10 @@ in
     doCheck = true;
 
     faultEnv = ''
-      export PATH=${pyenv}/bin:${quaigh}/bin:${yosys}/bin:${verilog}/bin:$PATH
+      export PATH=${pyenv}/bin:${quaigh}/bin:${yosys}/bin:${iverilog}/bin:$PATH
       export PYTHONPATH=${pyenv}/${pyenv.sitePackages}
       export PYTHON_LIBRARY=${pyenv}/lib/lib${pyenv.libPrefix}${swiftPackages.stdenv.hostPlatform.extensions.sharedLibrary}
-      export FAULT_IVL_BASE=${verilog}/lib/ivl
+      export FAULT_IVL_BASE=${iverilog}/lib/ivl
     '';
 
     checkPhase = ''
@@ -88,20 +83,20 @@ in
       runHook preFixup
       wrapProgram $out/bin/fault\
         --prefix PATH : ${pyenv}/bin\
-        --prefix PATH : ${verilog}/bin\
+        --prefix PATH : ${iverilog}/bin\
         --prefix PATH : ${quaigh}/bin\
         --prefix PATH : ${yosys}/bin\
         --prefix PYTHONPATH : ${pyenv}/${pyenv.sitePackages}\
         --set PYTHON_LIBRARY ${pyenv}/lib/lib${pyenv.libPrefix}${swiftPackages.stdenv.hostPlatform.extensions.sharedLibrary}\
-        --set FAULT_IVL_BASE ${verilog}/lib/ivl
+        --set FAULT_IVL_BASE ${iverilog}/lib/ivl
       runHook postFixup
     '';
 
-    meta = with lib; {
+    meta = {
       description = "Open-source EDA's missing DFT toolchain";
       homepage = "https://github.com/AUCOHL/Fault";
-      license = licenses.asl20;
-      platforms = platforms.linux ++ platforms.darwin;
+      license = lib.licenses.asl20;
+      platforms = with lib.platforms; linux ++ darwin;
     };
 
     shellHook = finalAttrs.faultEnv + finalAttrs.preBuild;

@@ -62,8 +62,8 @@ docker run -ti -v </path/to/folder>:</path/to/folder> -w </path/to/folder> --rm 
 Nix is a declarative utility that takes a unique approach to package management
 and system configuration.
 
-To install Nix, follow OpenLane 2's Nix installation guide at
-https://openlane2.readthedocs.io/en/stable/getting_started/common/nix_installation/index.html.
+To install Nix, follow LibreLane's Nix installation guide at
+https://librelane.readthedocs.io/en/stable/installation/nix_installation/index.html.
 
 Afterwards, to make the `fault` command (and the requisite `nl2bench` tool for
 using alternative ATPGs) available in PATH, you can simply invoke

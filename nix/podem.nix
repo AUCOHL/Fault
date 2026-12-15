@@ -30,8 +30,8 @@ gccStdenv.mkDerivation {
   meta = with lib; {
     description = "A C++ implementation of PODEM used in the testing course of the NCTU EE program";
     homepage = "https://github.com/cylinbao/VLSI-Testing";
-    license = licenses.unfree;
+    license = lib.licenses.unfree;
     mainProgram = "atpg-podem";
-    platforms = platforms.linux ++ platforms.darwin;
+    platforms = with lib.platforms; linux ++ darwin;
   };
 }

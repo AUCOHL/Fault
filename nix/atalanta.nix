@@ -19,10 +19,10 @@ gccStdenv.mkDerivation {
     cp atalanta $out/bin
   '';
 
-  meta = with lib; {
+  meta = {
     description = "A modified ATPG (Automatic Test Pattern Generation) tool and fault simulator, orginally from VirginiaTech University.";
     homepage = "https://github.com/hsluoyz/Atalanta";
-    license = licenses.unfree;
-    platforms = platforms.linux ++ platforms.darwin;
+    license = lib.licenses.unfree;
+    platforms = with lib.platforms; linux ++ darwin;
   };
 }
