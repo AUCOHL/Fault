@@ -1,0 +1,19 @@
+[build-system]
+requires = [
+    "wheel",
+    "packaging",
+]
+backend-path = ["."]
+build-backend = "build_wheel"
+
+[project]
+name = "fault-dft"
+dynamic = ["version"]
+requires-python = ">=3.10"
+
+[tool.ruff]
+target-version = "py38"
+include = ["Tests/**/*.py", "build_wheel/**/*.py", "setup.py", "fault/__main__.py"]
+
+[tool.ruff.lint]
+extend-select = ["I", "UP"]

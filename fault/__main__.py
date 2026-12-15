@@ -1,19 +1,25 @@
 import os
-import sys
 import shutil
-import find_libpython
+import sys
 from pathlib import Path
+
+import find_libpython
 
 __dir__ = Path(__file__).resolve().parent
 
 
 def prepare_env():
     env = os.environ.copy()
-    env["PATH"] = f"{__dir__}:{os.environ['PATH']}"
-    env["PYTHON_LIBRARY"] = find_libpython.find_libpython()
+    env["PATH"] = "{}:{}".format(__dir__, os.environ["PATH"])
+    if libpython := find_libpython.find_libpython():
+        env["PYTHON_LIBRARY"] = libpython
+    else:
+        print(
+            "WARNING: Could not find a valid version of libpython. Fault may fail to start up.",
+            file=sys.stderr,
+        )
 
-    iverilog = env.get("FAULT_IVERILOG", shutil.which("iverilog"))
-    if iverilog is not None:
+    if iverilog := env.get("FAULT_IVERILOG", shutil.which("iverilog")):
         iverilog = Path(iverilog).resolve()
         env["FAULT_IVERILOG"] = str(iverilog)
         env["PYVERILOG_IVERILOG"] = str(iverilog)
@@ -31,7 +37,7 @@ def prepare_env():
             pass
     else:
         print(
-            f"WARNING: IcarusVerilog was not found in either FAULT_IVERILOG or PATH. Fault ATPG, Scan Chain Verification and TAP verification will all not work.",
+            "WARNING: IcarusVerilog was not found in either FAULT_IVERILOG or PATH. Fault ATPG, Scan Chain Verification and TAP verification will all not work.",
             file=sys.stderr,
         )
 
@@ -41,13 +47,13 @@ def prepare_env():
         env["FAULT_YOSYS"] = yosys
     elif yowasp_yosys := shutil.which("yowasp-yosys"):
         print(
-            f"WARNING: Yosys was not found in either FAULT_YOSYS or PATH, however yowasp-yosys was found as a fallback. This may cause some unexpected behavior.",
+            "WARNING: Yosys was not found in either FAULT_YOSYS or PATH, however yowasp-yosys was found as a fallback. This may cause some unexpected behavior.",
             file=sys.stderr,
         )
         env["FAULT_YOSYS"] = yowasp_yosys
     else:
         print(
-            f"Warning: Yosys was not found in either FAULT_YOSYS or PATH. The majority of Fault will not work.",
+            "Warning: Yosys was not found in either FAULT_YOSYS or PATH. The majority of Fault will not work.",
             file=sys.stderr,
         )
 

@@ -1,7 +1,8 @@
 import os
 import shlex
-import pytest
 import subprocess
+
+import pytest
 
 
 def run(label, steps):
