@@ -87,6 +87,11 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: 3.8
+      - if: ${{ matrix.os.family == 'macos' && matrix.os.arch == 'arm64' }}
+        name: Make sdist
+        run: |
+          python3 -m pip install build
+          python3 -m build --outdir ./dist --sdist .
       - name: Build wheels
         uses: pypa/cibuildwheel@v4.4.0
         env:
@@ -102,6 +107,7 @@ jobs:
             fi
           CIBW_ENVIRONMENT: ""
           CIBW_ENVIRONMENT_MACOS: MACOSX_DEPLOYMENT_TARGET=12
+          CIBW_TEST_COMMAND: fault --version
         with:
           output-dir: dist
       - uses: actions/upload-artifact@v4

@@ -38,8 +38,6 @@ in
     # ];
     nativeBuildInputs = [swift swiftpm makeBinaryWrapper];
 
-    buildInputs = lib.lists.optionals (!stdenv.hostPlatform.isDarwin) (with swiftPackages; [Dispatch]);
-
     nativeCheckInputs = with python3.pkgs; [
       pytest
     ];
