@@ -74,13 +74,13 @@ using alternative ATPGs) available in PATH, you can simply invoke
 Fault requires a number of dependencies that you may elect to install manually.
 
 To alleviate the pain of building Fault itself, we provide pre-built
-binary Python wheels on PyPI (requiring Python 3.8+ and either macOS or
+binary Python wheels on PyPI (requiring Python 3.10+ and either macOS or
 GNU/Linux): The short version is `python3 -m pip install fault-dft`. You will
 need to install all other utilities on your own however.
 
 ### Runtime Dependencies
 
-- [Python 3.8+](https://www.python.org/downloads/) with PIP and venv - available in most package managers
+- [Python 3.10+](https://www.python.org/downloads/) with PIP and venv - available in most package managers
 - [Yosys](https://github.com/yosyshq/yosys) - available in most package managers
 - [IcarusVerilog](https://steveicarus.github.io/iverilog/usage/installation.html)
   - Working with the IHP Open PDK (ihp-sg13g2) requires the ***absolute latest development version*** of IcarusVerilog.

@@ -83,11 +83,6 @@ jobs:
       ## Software installed by default in GitHub Action Runner VMs:
       ##  https://github.com/actions/runner-images
       - if: ${{ matrix.os.family == 'macos' && matrix.os.arch == 'arm64' }}
-        name: "[macOS/arm64] Install Python 3.8 (see: https://cibuildwheel.pypa.io/en/stable/faq/#macos-building-cpython-38-wheels-on-arm64)"
-        uses: actions/setup-python@v5
-        with:
-          python-version: 3.8
-      - if: ${{ matrix.os.family == 'macos' && matrix.os.arch == 'arm64' }}
         name: Make sdist
         run: |
           python3 -m pip install build
