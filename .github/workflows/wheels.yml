@@ -193,8 +193,8 @@ jobs:
         uses: docker/build-push-action@v6
         with:
           push: true
-          tags: ghcr.io/aucohl/fault:${{ env.FAULT_VERSION}}-${{ matrix.os.arch }}
-          cache-from: type=registry,ref=ghcr.io/aucohl/fault:${{ env.FAULT_VERSION}}-${{ matrix.os.arch }}
+          tags: ghcr.io/aucohl/fault:${{ env.FAULT_VERSION }}-${{ matrix.os.arch }}
+          cache-from: type=registry,ref=ghcr.io/aucohl/fault:${{ env.FAULT_VERSION }}-${{ matrix.os.arch }}
           cache-to: type=inline
           build-args: FAULT_VERSION=${{ env.FAULT_VERSION }}
           context: ./.github/workflows
@@ -216,11 +216,9 @@ jobs:
           echo "FAULT_VERSION=$(perl -ne 'print $1 if /let VERSION = "([^"]+)"/' Sources/Fault/Entries/main.swift)" >> $GITHUB_ENV
       - name: Create and push manifest
         run: |
-          docker manifest create ghcr.io/aucohl/fault:$FAULT_VERSION \
-            --amend ghcr.io/aucohl/fault:$FAULT_VERSION-x86_64 \
-            --amend ghcr.io/aucohl/fault:$FAULT_VERSION-aarch64
-          docker manifest push ghcr.io/aucohl/fault:$FAULT_VERSION
-          docker tag ghcr.io/aucohl/fault:$FAULT_VERSION ghcr.io/aucohl/fault:latest
-          docker manifest push ghcr.io/aucohl/fault:latest
-        env:
-          FAULT_VERSION: ${{ needs.build_docker_images.outputs.FAULT_VERSION }}
+          docker buildx imagetools create --tag ghcr.io/aucohl/fault:$FAULT_VERSION \
+            ghcr.io/aucohl/fault:$FAULT_VERSION-x86_64 \
+            ghcr.io/aucohl/fault:$FAULT_VERSION-aarch64
+          docker buildx imagetools create --tag ghcr.io/aucohl/fault:latest \
+            ghcr.io/aucohl/fault:$FAULT_VERSION-x86_64 \
+            ghcr.io/aucohl/fault:$FAULT_VERSION-aarch64
