@@ -21,13 +21,12 @@ import Foundation
 import PythonKit
 import Yams
 
-let VERSION = "0.10.2"
+let VERSION = "0.11.0"
 
 var env = ProcessInfo.processInfo.environment
 let iverilogBase = env["FAULT_IVL_BASE"]
 let iverilogExecutable = env["FAULT_IVERILOG"] ?? env["PYVERILOG_IVERILOG"] ?? "iverilog"
 let vvpExecutable = env["FAULT_VVP"] ?? "vvp"
-let yosysExecutable = env["FAULT_YOSYS"] ?? "yosys"
 
 _ = [  // Register all RNGs
     SwiftRNG.registered,
@@ -43,7 +42,7 @@ _ = [  // Register all TVGens
 
 let pythonVersions = {
     // Test Yosys, Python
-    () -> (python: String, pyverilog: String) in
+    () -> (python: String, pyverilog: String, pyosys: String) in
     do {
         let pythonVersion = try Python.attemptImport("platform").python_version()
         let sys = Python.import("sys")
@@ -60,7 +59,8 @@ let pythonVersions = {
         }
 
         let pyverilogVersion = try Python.attemptImport("pyverilog").__version__
-        return (python: "\(pythonVersion)", pyverilog: "\(pyverilogVersion)")
+        let pyosysVersion = try Python.attemptImport("pyosys.libyosys").Globals.yosys_version_str
+        return (python: "\(pythonVersion)", pyverilog: "\(pyverilogVersion)", pyosys: "\(pyosysVersion)")
     } catch {
         Stderr.print("\(error)")
         exit(EX_UNAVAILABLE)

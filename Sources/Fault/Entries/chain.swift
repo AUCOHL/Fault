@@ -656,23 +656,14 @@ extension Fault {
 
             let netlist: String = {
                 if !skipSynth {
-                    let script = Synthesis.script(
-                        for: module.name,
+                    print("Resynthesizing with yosys…")
+                    Yosys.synthesize(
+                        module: module.name,
                         in: [intermediate],
                         liberty: liberty,
                         blackboxing: blackboxModels,
                         output: output
                     )
-
-                    // MARK: Yosys
-
-                    print("Resynthesizing with yosys…")
-                    let result = "echo '\(script)' | '\(yosysExecutable)' > /dev/null".sh()
-
-                    if result != EX_OK {
-                        Stderr.print("A yosys error has occurred.")
-                        Foundation.exit(EX_DATAERR)
-                    }
                     return output
                 } else {
                     return intermediate

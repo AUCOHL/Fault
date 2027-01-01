@@ -63,17 +63,10 @@ extension Fault {
             
             let output = self.output ?? "Netlists/\(top).nl.v"
             
-            let script = Synthesis.script(for: top, in: files, cutting: false, liberty: liberty, blackboxing: blackboxModels, output: output)
-            
             let outputDirectory = URL(fileURLWithPath: output).deletingLastPathComponent().path
             try fileManager.createDirectory(atPath: outputDirectory, withIntermediateDirectories: true, attributes: nil)
-            
-            let result = "echo '\(script)' | '\(yosysExecutable)'".sh()
-            
-            if result != EX_OK {
-                print("A yosys error has occurred.")
-                throw ValidationError("Yosys error occurred.")
-            }
+
+            Yosys.synthesize(module: top, in: files, cutting: false, liberty: liberty, blackboxing: blackboxModels, output: output)
         }
     }
 }

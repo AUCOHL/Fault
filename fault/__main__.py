@@ -41,22 +41,6 @@ def prepare_env():
             file=sys.stderr,
         )
 
-    # Use Yosys as a priority
-    yosys = env.get("FAULT_YOSYS", shutil.which("yosys"))
-    if yosys is not None:
-        env["FAULT_YOSYS"] = yosys
-    elif yowasp_yosys := shutil.which("yowasp-yosys"):
-        print(
-            "WARNING: Yosys was not found in either FAULT_YOSYS or PATH, however yowasp-yosys was found as a fallback. This may cause some unexpected behavior.",
-            file=sys.stderr,
-        )
-        env["FAULT_YOSYS"] = yowasp_yosys
-    else:
-        print(
-            "Warning: Yosys was not found in either FAULT_YOSYS or PATH. The majority of Fault will not work.",
-            file=sys.stderr,
-        )
-
     return env
 
 
