@@ -121,7 +121,7 @@ def get_metadata_files():
                 ("Requires-Python", ">=3.10"),
                 ("Requires-Dist", "pyverilog"),
                 ("Requires-Dist", "nl2bench (>=0.14.0)"),
-                ("Requires-Dist", "pyosys (==0.72.*)"),
+                ("Requires-Dist", "pyosys (==0.71.*)"),
                 ("Requires-Dist", "find_libpython"),
             ],
             long_description,
