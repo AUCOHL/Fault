@@ -48,12 +48,11 @@
         callPackage = lib.callPackageWith pkgs;
       in {
         mac-testing = pkgs.stdenvNoCC.mkDerivation (with pkgs; let
-          pyenv = python3.withPackages (ps: with ps; [pyverilog pyyaml pytest nl2bench]);
+          pyenv = python3.withPackages (ps: with ps; [pyosys pyverilog pyyaml pytest nl2bench]);
         in {
           # Use the host's Clang and Swift
           name = "shell";
           buildInputs = [
-            yosys
             iverilog
             pkgs.quaigh
             pyenv

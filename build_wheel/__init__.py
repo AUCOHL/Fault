@@ -77,8 +77,10 @@ def build_sdist(sdist_dir, config_settings=None):
         "w:gz",
         format=tarfile.PAX_FORMAT,
     ) as sdist:
+
         def add(path):
             sdist.add(path, f"{DIST_NAME}/{path}")
+
         add("build_wheel")
         add("docs")
         add("fault")
@@ -119,8 +121,8 @@ def get_metadata_files():
                 ("Requires-Python", ">=3.10"),
                 ("Requires-Dist", "pyverilog"),
                 ("Requires-Dist", "nl2bench (>=0.14.0)"),
+                ("Requires-Dist", "pyosys (==0.72.*)"),
                 ("Requires-Dist", "find_libpython"),
-                ("Requires-Dist", "yowasp-yosys"),
             ],
             long_description,
         ),

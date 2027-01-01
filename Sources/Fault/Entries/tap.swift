@@ -338,33 +338,15 @@ extension Fault {
                     try $0.print(Generator.visit(ast))
                 }
 
-                let _ = Synthesis.script(
-                    for: definitionName,
-                    in: [intermediate],
-                    liberty: liberty,
-                    blackboxing: blackboxModels,
-                    output: output
-                )
-
                 let netlist: String = {
                     if !skipSynth {
-                        let script = Synthesis.script(
-                            for: definitionName,
+                        Yosys.synthesize(
+                            module: definitionName,
                             in: [intermediate],
                             liberty: liberty,
                             blackboxing: blackboxModels,
                             output: output
                         )
-
-                        // MARK: Yosys
-
-                        print("Resynthesizing with yosys…")
-                        let result = "echo '\(script)' | '\(yosysExecutable)' > /dev/null".sh()
-
-                        if result != EX_OK {
-                            Stderr.print("A yosys error has occurred.")
-                            Foundation.exit(EX_DATAERR)
-                        }
                         return output
                     } else {
                         return intermediate

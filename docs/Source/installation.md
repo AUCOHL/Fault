@@ -81,7 +81,6 @@ need to install all other utilities on your own however.
 ### Runtime Dependencies
 
 - [Python 3.10+](https://www.python.org/downloads/) with PIP and venv - available in most package managers
-- [Yosys](https://github.com/yosyshq/yosys) - available in most package managers
 - [IcarusVerilog](https://steveicarus.github.io/iverilog/usage/installation.html)
   - Working with the IHP Open PDK (ihp-sg13g2) requires the ***absolute latest development version*** of IcarusVerilog.
   - You WILL need to build it from source and install it.

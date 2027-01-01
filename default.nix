@@ -6,14 +6,13 @@
   swiftPackages,
   nix-gitignore,
   python3,
-  yosys,
   iverilog,
   quaigh,
   ncurses,
   makeBinaryWrapper,
 }: let
   generated = swiftpm2nix.helpers ./nix;
-  pyenv = python3.withPackages (ps: with ps; [nl2bench pyverilog]);
+  pyenv = python3.withPackages (ps: with ps; [nl2bench pyverilog pyosys]);
   stdenv = swiftPackages.stdenv;
 in
   stdenv.mkDerivation (finalAttrs: {
@@ -55,7 +54,7 @@ in
     doCheck = true;
 
     faultEnv = ''
-      export PATH=${pyenv}/bin:${quaigh}/bin:${yosys}/bin:${iverilog}/bin:$PATH
+      export PATH=${pyenv}/bin:${quaigh}/bin:${iverilog}/bin:$PATH
       export PYTHONPATH=${pyenv}/${pyenv.sitePackages}
       export PYTHON_LIBRARY=${pyenv}/lib/lib${pyenv.libPrefix}${swiftPackages.stdenv.hostPlatform.extensions.sharedLibrary}
       export FAULT_IVL_BASE=${iverilog}/lib/ivl
@@ -83,7 +82,6 @@ in
         --prefix PATH : ${pyenv}/bin\
         --prefix PATH : ${iverilog}/bin\
         --prefix PATH : ${quaigh}/bin\
-        --prefix PATH : ${yosys}/bin\
         --prefix PYTHONPATH : ${pyenv}/${pyenv.sitePackages}\
         --set PYTHON_LIBRARY ${pyenv}/lib/lib${pyenv.libPrefix}${swiftPackages.stdenv.hostPlatform.extensions.sharedLibrary}\
         --set FAULT_IVL_BASE ${iverilog}/lib/ivl
